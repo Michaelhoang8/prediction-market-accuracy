@@ -170,7 +170,7 @@ def build_rows(con, since: datetime) -> pd.DataFrame:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Read-only execution-feasibility export for frozen Eyes-of-Heaven Hypothesis 2."
+        description="Read-only execution-feasibility export for frozen Hypothesis 2."
     )
     parser.add_argument("--since", required=True, help="Exclusive validation cohort start UTC")
     parser.add_argument("--db", type=Path, default=Path("data/research.duckdb"))

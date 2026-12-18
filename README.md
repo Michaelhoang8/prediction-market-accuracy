@@ -1,8 +1,8 @@
-# Eyes of Heaven
+# Prediction Market Accuracy
 
-**Is the crowd right in the last minute?** Polymarket runs a new "will Bitcoin finish up or down?" market every 5 and 15 minutes. Eyes of Heaven is a read-only collector that watched 466 of them tick by tick, alongside Binance's live Bitcoin price, then measured how well the market's price predicted the result, and tested three hunches the honest way: rules frozen first, then checked on fresh markets.
+**Is the crowd right in the last minute?** Polymarket runs a new "will Bitcoin finish up or down?" market every 5 and 15 minutes. This project is a read-only collector that watched 466 of them tick by tick, alongside Binance's live Bitcoin price, then measured how well the market's price predicted the result, and tested three hunches the honest way: rules frozen first, then checked on fresh markets.
 
-**[See the findings](https://michaelhoang8.github.io/Eyes-of-Heaven/)**
+**[See the findings](https://michaelhoang8.github.io/prediction-market-accuracy/)**
 
 ![Calibration chart tightening from 60 seconds to 1 second before close](docs/media/calibration.gif)
 
