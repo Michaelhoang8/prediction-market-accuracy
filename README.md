@@ -1,6 +1,36 @@
-# Polymarket Bitcoin Up/Down Research
+# Eyes of Heaven
 
-A small, read-only research collector and dashboard for completed Polymarket Bitcoin Up/Down markets. It records raw Binance trades/top-of-book updates and Polymarket top-of-book/trade events in UTC. It does not trade, place orders, interpolate missing observations, or run strategies.
+**Is the crowd right in the last minute?** Polymarket runs a new "will Bitcoin finish up or down?" market every 5 and 15 minutes. Eyes of Heaven is a read-only collector that watched 466 of them tick by tick, alongside Binance's live Bitcoin price, then measured how well the market's price predicted the result, and tested three hunches the honest way: rules frozen first, then checked on fresh markets.
+
+**[See the findings](https://michaelhoang8.github.io/Eyes-of-Heaven/)**
+
+![Calibration chart tightening from 60 seconds to 1 second before close](docs/media/calibration.gif)
+
+## What it found
+
+- **The market is well calibrated.** Sixty seconds before close its Brier score is 0.072, against 0.250 for a coin flip, and it falls to almost zero in the final second.
+- **A 7-for-7 hunch fell apart.** Early data said "when the market is unsure, trust Bitcoin's direction". On 31 new markets where the two disagreed, Bitcoin's direction was right only 9 times.
+- **A second hunch held up weakly.** With Bitcoin just below its opening price 30 seconds out, Up happened 38 times against 32.9 the prices implied (one-sided p = 0.033). On paper that is +2.5¢ a share before fees, but the typical market lost money and a few wins carry the total.
+- **Recent price movement adds nothing** beyond the current price (likelihood-ratio p = 0.80 and 0.43).
+
+![Two frozen hypotheses tested on new markets](docs/media/hypotheses.png)
+
+![Up price versus Bitcoin distance from its opening price](docs/media/btc-vs-price.png)
+
+## How it works
+
+- `collector/` discovers markets through Polymarket's Gamma API and streams Binance trades and quotes plus Polymarket order books over WebSockets into DuckDB. Everything is stored in UTC and append-only; gaps stay empty instead of being filled in.
+- A quote older than five seconds at a checkpoint counts as missing. `collector/audit_market.py` retraces any single market from raw events to its final result.
+- `dashboard/` is a Streamlit app for browsing completed markets.
+- `research/` holds the frozen protocols, the read-only exports, audit output, and `build_findings.py`, which turns the exports into the findings page (`docs/`).
+
+## Honest scope
+
+- About 36 hours of collection (8 to 9 August 2026). That is enough to test calibration, but small for the hypotheses; the second one reached 167 of its 300-market target.
+- The momentum check reused markets already used for exploring, so it is a development check, not fresh validation.
+- Paper results ignore fees, slippage and order size. The collector never places orders, and none of this is financial advice.
+
+
 
 ## Install
 

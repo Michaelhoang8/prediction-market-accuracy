@@ -193,7 +193,7 @@ def main() -> None:
         description="Read-only Polymarket microstructure development export."
     )
     parser.add_argument("--since", required=True, help="Exclusive cohort start in UTC")
-    parser.add_argument("--csv", type=Path, default=Path("microstructure-rows.csv"))
+    parser.add_argument("--csv", type=Path, default=Path("research/data/microstructure-rows.csv"))
     parser.add_argument("--db", type=Path, default=Path("data/research.duckdb"))
     args = parser.parse_args()
 

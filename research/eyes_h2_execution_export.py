@@ -174,7 +174,7 @@ def main():
     )
     parser.add_argument("--since", required=True, help="Exclusive validation cohort start UTC")
     parser.add_argument("--db", type=Path, default=Path("data/research.duckdb"))
-    parser.add_argument("--csv", type=Path, default=Path("h2-execution-rows.csv"))
+    parser.add_argument("--csv", type=Path, default=Path("research/data/h2-execution-rows.csv"))
     args = parser.parse_args()
 
     since = parse_utc(args.since)
