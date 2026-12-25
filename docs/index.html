@@ -1,202 +1,88 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prediction market accuracy: is the crowd right in the last minute?</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Does the crowd know?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Cpath d='M5 18a11 11 0 0 1 22 0z' fill='%23e4002b'/%3E%3Cpath d='M16 7a11 11 0 0 1 11 11H16z' fill='%23ffd100'/%3E%3Cpath d='M3 18h26v4H18z' fill='%23111'/%3E%3C/svg%3E">
 <style>
-@font-face{font-family:Syne;font-weight:700;font-display:swap;src:url(fonts/syne-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:Syne;font-weight:800;font-display:swap;src:url(fonts/syne-latin-800-normal.woff2) format("woff2")}
-@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
-:root{--night:#0b1026;--vault:#121a3a;--orbit:#243063;--faint:#3a4682;--ink:#ecebff;--soft:#b4b6dc;--dim:#8589b8;--up:#7ee0c3;--down:#ff9e7a;--star:#ffe08a}
-*{box-sizing:border-box}
-html{background:var(--night);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-body{margin:0;line-height:1.55;background:radial-gradient(1200px 600px at 80% -10%,#1b2557 0%,transparent 60%),var(--night)}
-a{color:var(--up)}
-a:focus-visible,button:focus-visible{outline:2px solid var(--star);outline-offset:3px}
-.wrap{max-width:1160px;margin:0 auto;padding-left:28px;padding-right:28px}
-.hero{padding-top:60px;padding-bottom:20px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center}
-.eyebrow{color:var(--dim);margin:0 0 14px}
-h1{font-family:Syne,sans-serif;font-weight:700;font-size:clamp(36px,4.2vw,54px);line-height:1.02;margin:0 0 20px;letter-spacing:-.01em}
-.lede{font-size:18px;color:var(--soft);margin:0 0 22px;max-width:46ch}
-.lede strong{color:var(--ink)}
-.read{display:flex;gap:28px;flex-wrap:wrap}
-.read div{min-width:110px}
-.read .n{font-family:Syne,sans-serif;font-weight:700;font-size:28px;line-height:1.1}
-.read p{margin:0;color:var(--dim);font-size:14px}
-.chart{background:var(--vault);border-radius:18px;padding:18px 18px 12px;position:relative}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-.tabs button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;border:1px solid var(--orbit);color:var(--soft);font-size:14px}
-.tabs button[aria-pressed=true]{background:var(--star);border-color:var(--star);color:var(--night);font-weight:700}
-.chart h2{font-size:16px;margin:4px 0 8px;font-weight:700}
-svg text{fill:var(--dim);font-size:12px;font-family:"Atkinson Hyperlegible",sans-serif}
-.cap{color:var(--dim);font-size:13px;margin:6px 0 0}
-.tip{position:absolute;pointer-events:none;background:#070b1c;border:1px solid var(--faint);border-radius:8px;padding:8px 10px;font-size:13px;opacity:0;white-space:nowrap;z-index:5;transition:opacity .1s}
-.tip b{display:block}
-section{padding:72px 0 0}
-section h2.t{font-family:Syne,sans-serif;font-weight:700;font-size:clamp(24px,2.8vw,34px);margin:0 0 10px;line-height:1.05}
-section p.sub{color:var(--soft);max-width:66ch;font-size:17px;margin:0 0 26px}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.card{background:var(--vault);border-radius:16px;padding:22px}
-.card h3{margin:0 0 4px;font-size:17px}
-.card .meta{color:var(--dim);font-size:14px;margin:0 0 14px}
-.dots{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
-.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--faint)}
-.dots i.hit{background:var(--star);border-color:var(--star)}
-.big{font-family:Syne,sans-serif;font-weight:700;font-size:30px}
-.verdict{margin:18px 0 0;padding:14px 16px;border-left:3px solid var(--star);background:#0f1634;border-radius:0 10px 10px 0;color:var(--soft)}
-.verdict b{color:var(--ink)}
-.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
-.kv div{background:#0f1634;border-radius:10px;padding:12px}
-.kv .n{font-family:Syne,sans-serif;font-weight:700;font-size:19px;white-space:nowrap}
-.kv p{margin:0;color:var(--dim);font-size:13px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--orbit)}
-th{color:var(--dim);font-weight:400;font-size:13px}
-td.num,th.n{text-align:right}
-.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:20px}
-.flow div{padding:14px 16px 4px 0;border-top:2px solid var(--orbit);color:var(--soft);font-size:14px}
-.flow div strong{display:block;color:var(--ink);font-size:16px}
-.legend{display:flex;gap:16px;color:var(--soft);font-size:13px;margin:2px 0 4px}
-.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--up);vertical-align:-1px}
-.legend span.d::before{background:var(--down)}
-footer{padding:72px 0 48px;color:var(--dim);font-size:14px}
-footer p{max-width:76ch}
-@media (max-width:920px){.hero,.duo{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr}.kv{grid-template-columns:1fr 1fr}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-</head>
-<body>
-<header class="wrap hero">
-  <div>
-    <p class="eyebrow">Read-only research on Polymarket's Bitcoin Up/Down markets</p>
-    <h1>Is the crowd right in the last minute?</h1>
-    <p class="lede">Every 5 and 15 minutes, Polymarket asks whether Bitcoin will finish <strong>up or down</strong>. A collector watched <strong id="mk">466</strong> of these markets tick by tick, alongside Binance's live Bitcoin price, then checked what the market's price said at each moment against what actually happened.</p>
-    <div class="read">
-      <div><div class="n" id="r-brier">0.072</div><p>Brier score, lower is better</p></div>
-      <div><div class="n">0.250</div><p>a coin flip would score</p></div>
-      <div><div class="n" id="r-n">466</div><p>markets at this moment</p></div>
-    </div>
-  </div>
-  <div class="chart" id="cal-box">
-    <div class="tabs" role="group" aria-label="Seconds before the market closes" id="tabs"></div>
-    <h2 id="cal-title">Price versus what happened, 60 seconds before close</h2>
-    <svg id="cal" viewBox="0 0 600 430" role="img" aria-label="Calibration chart"></svg>
-    <p class="cap">Each circle groups markets by their Up price. On the diagonal, a 70¢ price means Up happened 70% of the time. Circle size shows how many markets; lines show 95% ranges.</p>
-    <div class="tip" id="tip"></div>
-  </div>
-</header>
+@font-face{font-family:Ultra;src:url(fonts/Ultra.woff2) format("woff2")}
+@font-face{font-family:Instrument;font-weight:400;src:url(fonts/Instrument400.woff2) format("woff2")}
+@font-face{font-family:Instrument;font-weight:700;src:url(fonts/Instrument700.woff2) format("woff2")}
+:root{--ink:#111;--red:#e4002b;--blue:#1b3fd1;--yellow:#ffd100;--grass:#4db848}
+*{box-sizing:border-box} body{margin:0;background:#fff;color:var(--ink);border-top:14px solid #111;font:400 19px/1.5 Instrument,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:Ultra;font-weight:400;line-height:1.02;margin:0} h1{font-size:clamp(42px,6vw,86px)} h2{font-size:clamp(30px,3.6vw,50px)} h3{font-size:26px;line-height:1.12}
+p{margin:14px 0 0;max-width:62ch} b{font-weight:700} a{color:inherit} :focus-visible{outline:4px solid var(--red);outline-offset:3px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 28px}
+nav.wrap{display:flex;gap:6px 28px;flex-wrap:wrap;padding-top:18px;font-weight:700}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:30px 60px;padding-top:34px;align-items:start}
+.pick{display:flex;flex-wrap:wrap;gap:0;margin-bottom:14px} .pick button{font:700 18px Instrument;border:3px solid var(--ink);margin-right:-3px;background:#fff;padding:9px 15px;cursor:pointer} .pick button[aria-pressed=true]{background:var(--red);color:#fff}
+svg{display:block;width:100%;height:auto} svg text{font:400 17px Instrument;fill:var(--ink)} .say{font:400 27px/1.25 Ultra;margin-top:24px;min-height:3.8em}
+section,section.wrap{margin-top:88px} .two{display:grid;grid-template-columns:1fr 1fr;gap:40px 60px;margin-top:30px}
+.caps{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px} .caps svg{width:38px;height:29px} .cap0{opacity:.28}
+.black{background:var(--ink);color:#fff;padding:54px 0 58px} .black .wrap{display:flex;justify-content:space-between;gap:20px 40px;flex-wrap:wrap;align-items:center} .btn{font:400 23px/1 Ultra;background:var(--red);color:#fff;padding:19px 26px;text-decoration:none;display:inline-block}
+.grass{background:repeating-linear-gradient(90deg,var(--grass) 0 7%,#43a83e 7% 14%);padding:54px 0 40px} .grass h2,.grass p,.grass text{color:#fff;fill:#fff} .key{display:flex;gap:26px;font-weight:700;margin-top:14px} .key i{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:9px;vertical-align:-3px;border:2px solid #fff}
+.tip{position:fixed;pointer-events:none;background:#111;color:#fff;padding:8px 13px;font-size:16px;display:none;z-index:5}
+details{margin-top:22px}summary{font:400 24px Ultra;cursor:pointer}li{margin-top:9px;max-width:76ch} footer{padding:0 0 60px}
+@media(max-width:900px){.top,.two{grid-template-columns:minmax(0,1fr)}.wrap{padding-left:14px;padding-right:14px}section,section.wrap{margin-top:62px}.pick button{padding:8px 10px;font-size:16px}.say{font-size:22px}}
+</style></head><body>
+<nav class="wrap" aria-label="Pages"><a href="tipster.html">The luckiest tipster</a><a href="#hunches">My two hunches</a><a href="#watching">What they’re watching</a></nav>
+<div class="wrap top"><div><h1>Does the crowd know?</h1>
+<p>Every five minutes, a new bet opens on whether Bitcoin will finish higher or lower than it started. What people pay for a bet tells you how likely they think it is.</p><p>I watched <b id="mk"></b> of these from start to finish, and checked whether the crowd was right.</p><p class="say" id="say" aria-live="polite"></p></div>
+<div><div class="pick" id="tabs" role="group" aria-label="How long before the end"></div><svg id="cal" viewBox="0 0 640 560" role="img" aria-label="How sure the crowd was against how often it happened"></svg></div></div>
 
-<section class="wrap">
-  <h2 class="t">Two hunches, frozen, then tested</h2>
-  <p class="sub">Early data suggested two patterns. Before collecting any more, each rule and threshold was written down and frozen, then checked only on markets that started after the cut-off (8 Aug 2026, 04:39 UTC).</p>
-  <div class="duo">
-    <div class="card">
-      <h3>1. When the market is unsure, trust Bitcoin's direction</h3>
-      <p class="meta">5-minute markets, 60 seconds out, Up priced 30¢ to 70¢, and Polymarket and Bitcoin pointing opposite ways.</p>
-      <p class="meta" style="margin-bottom:4px">Before freezing: Bitcoin's direction was right</p>
-      <div class="dots" id="h1-before"></div>
-      <p class="meta" style="margin-bottom:4px">On new markets: Bitcoin's direction was right</p>
-      <div class="dots" id="h1-after"></div>
-      <div class="verdict" id="h1-verdict"></div>
-    </div>
-    <div class="card">
-      <h3>2. Just below the open, Up is underpriced</h3>
-      <p class="meta">5-minute markets, 30 seconds out, Bitcoin 0 to 5 basis points below where the market opened.</p>
-      <div class="kv" id="h2-kv"></div>
-      <svg id="pnl" viewBox="0 0 520 190" role="img" aria-label="Running total of paper profit per share"></svg>
-      <p class="cap">Running paper result of buying one Up share at the ask in each qualifying market, in dollars per share, before fees.</p>
-      <div class="verdict" id="h2-verdict"></div>
-    </div>
-  </div>
-</section>
+<section class="wrap" id="hunches"><h2>I had two hunches</h2><p>Early on I spotted two patterns that looked like they’d beat the crowd. I wrote both down, stopped changing them, and only then started watching new bets.</p>
+<div class="two"><div><h3>When nobody’s sure, go with Bitcoin</h3><p>It had worked 7 times out of 7.</p><div class="caps" id="h1a"></div><p>On new bets it worked <b id="h1n"></b>.</p><div class="caps" id="h1b"></div><p id="h1s"></p></div>
+<div><h3>When it’s only just behind, back it to win</h3><p id="h2s"></p><svg id="pnl" viewBox="0 0 600 260" role="img" aria-label="Running total from buying one bet each time" style="margin-top:14px"></svg></div></div></section>
 
-<section class="wrap">
-  <h2 class="t">Does recent price movement predict the result?</h2>
-  <p class="sub">A third test asked whether how the Up price moved over the previous 30 seconds adds anything beyond the current price. The plan, models and reporting were written before looking. These markets were already used to explore, so this is a development check, not fresh validation.</p>
-  <div class="card">
-    <table>
-      <thead><tr><th>Moment</th><th class="n">Markets</th><th class="n">Effect of movement</th><th class="n">Chance it is noise</th><th class="n">Fit change</th></tr></thead>
-      <tbody id="mom"></tbody>
-    </table>
-    <div class="verdict" id="mom-verdict"></div>
-  </div>
-</section>
+<section class="black"><div class="wrap"><div><h2>So how does a rule go 7 for 7?</h2><p>Try enough of them and one will. Watch 2,804 tipsters have a go.</p></div><a class="btn" href="tipster.html">Meet the luckiest tipster</a></div></section>
 
-<section class="wrap">
-  <h2 class="t">What the market is really watching</h2>
-  <p class="sub">Thirty seconds before close, the Up price is almost a function of one thing: how far Bitcoin sits above or below its opening price.</p>
-  <div class="card" style="position:relative" id="sc-box">
-    <div class="legend"><span>Finished Up</span><span class="d">Finished Down</span></div>
-    <svg id="sc" viewBox="0 0 1060 380" role="img" aria-label="Up price versus Bitcoin distance from open"></svg>
-    <div class="tip" id="tip2"></div>
-  </div>
-  <div class="flow">
-    <div><strong>Find</strong>Polymarket's Gamma API lists the next Up/Down markets and their tokens.</div>
-    <div><strong>Listen</strong>Binance trades and Polymarket order books stream in over WebSockets.</div>
-    <div><strong>Store</strong>Every event lands in DuckDB in UTC. Nothing is filled in or overwritten.</div>
-    <div><strong>Check</strong>Prices older than 5 seconds count as missing, and audits retrace any market.</div>
-  </div>
-</section>
+<section class="grass" id="watching" style="margin-top:0"><div class="wrap"><h2>What are they all watching?</h2><p>One thing. Half a minute from the end, the price is almost entirely about how far Bitcoin is from where it started.</p><div class="key"><span><i style="background:#ffd100"></i>Finished up</span><span><i style="background:#1b3fd1"></i>Finished down</span></div><svg id="sc" viewBox="0 0 1240 430" role="img" aria-label="The price of Up against how far Bitcoin had moved" style="margin-top:8px"></svg></div></section>
 
-<footer class="wrap">
-  <p>The collector only reads public data. It never places orders or trades, and nothing here is financial advice. Paper results ignore fees, slippage and order size. Data: Binance public Spot WebSocket (BTCUSDT), Polymarket Gamma API and public CLOB market WebSocket, collected 8 to 9 August 2026. <a href="https://github.com/Michaelhoang8/prediction-market-accuracy">Source on GitHub</a>.</p>
-</footer>
+<section class="wrap"><h2>Does it help to know which way it’s been going?</h2><p id="mom"></p></section>
 
+<footer class="wrap" style="margin-top:56px"><details><summary>Good to know</summary><ul>
+<li>This is about 40 hours of bets on Polymarket, on 8 and 9 August 2026, with Bitcoin’s price from Binance over the same time. That’s plenty for checking the crowd and not much for checking a hunch.</li>
+<li>The second hunch was supposed to wait for 300 bets. It got to <span id="h2c"></span>.</li>
+<li>The check on which way it’s been going used bets I’d already looked at, so it’s weaker evidence than the other two.</li>
+<li>Fees, and whether anybody would have sold you that many, aren’t counted.</li>
+<li>If a price was more than five seconds old, it counts as missing.</li>
+<li id="nerd"></li>
+<li>The program only watches. It never places a bet, and nothing here is advice about money.</li></ul>
+<p>Prices: Polymarket and Binance public feeds. Lettering: Ultra, Apache License 2.0, and Instrument Sans, SIL Open Font License. <a href="https://github.com/Michaelhoang8/prediction-market-accuracy">How it was made</a>.</p></details></footer>
+<div class="tip" id="tip"></div>
 <script>
-const NS="http://www.w3.org/2000/svg",el=(n,a={},p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
-const pct=v=>Math.round(v*100)+"%",cents=v=>Math.round(v*100)+"¢";
-function tipper(box,tip){return{show(ev,h){tip.innerHTML=h;const r=box.getBoundingClientRect();let x=ev.clientX-r.left+14,y=ev.clientY-r.top+14;if(x>r.width-200)x-=220;tip.style.left=x+"px";tip.style.top=y+"px";tip.style.opacity=1},hide(){tip.style.opacity=0}}}
-fetch("data/findings.json").then(r=>r.json()).then(D=>{
-  document.getElementById("mk").textContent=D.cohort.markets;
-  // calibration
-  const svg=document.getElementById("cal"),W=600,H=430,L=64,R=16,T=12,B=44,X=v=>L+v*(W-L-R),Y=v=>T+(1-v)*(H-T-B);
-  for(let i=0;i<=10;i+=2){const v=i/10;el("line",{x1:X(0),x2:X(1),y1:Y(v),y2:Y(v),stroke:"#243063"},svg);el("text",{x:L-10,y:Y(v)+4,"text-anchor":"end"},svg).textContent=pct(v);el("text",{x:X(v),y:H-22,"text-anchor":"middle"},svg).textContent=cents(v)}
-  el("text",{x:X(.5),y:H-4,"text-anchor":"middle"},svg).textContent="Up price at that moment";
-  el("text",{x:12,y:Y(.5),"text-anchor":"middle",transform:`rotate(-90 12 ${Y(.5)})`},svg).textContent="How often Up happened";
-  el("line",{x1:X(0),y1:Y(0),x2:X(1),y2:Y(1),stroke:"#ffe08a","stroke-width":1.5,"stroke-dasharray":"4 5",opacity:.7},svg);
-  const g=el("g",{},svg),tp=tipper(document.getElementById("cal-box"),document.getElementById("tip"));
-  const pool=[];for(let i=0;i<10;i++){const w=el("line",{stroke:"#b4b6dc","stroke-width":1.5,style:"transition:all .7s cubic-bezier(.3,.8,.3,1)"},g);const c=el("circle",{fill:"#ffe08a","fill-opacity":.85,stroke:"#0b1026","stroke-width":2,style:"transition:all .7s cubic-bezier(.3,.8,.3,1)"},g);pool.push([w,c])}
-  const cps=Object.keys(D.calibration).map(Number).sort((a,b)=>b-a),tabs=document.getElementById("tabs");
-  function show(cp){const C=D.calibration[cp];
-    document.getElementById("cal-title").textContent=`Price versus what happened, ${cp} second${cp>1?"s":""} before close`;
-    document.getElementById("r-brier").textContent=C.brier.toFixed(cp<10?4:3);document.getElementById("r-n").textContent=C.n;
-    tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.cp===cp));
-    pool.forEach(([w,c],i)=>{const b=C.bins[i];if(!b){c.setAttribute("r",0);w.setAttribute("opacity",0);return}
-      const r=4+Math.sqrt(b.n)*1.3;c.setAttribute("cx",X(b.mean_p));c.setAttribute("cy",Y(b.up_rate));c.setAttribute("r",r);
-      w.setAttribute("x1",X(b.mean_p));w.setAttribute("x2",X(b.mean_p));w.setAttribute("y1",Y(b.ci[0]));w.setAttribute("y2",Y(b.ci[1]));w.setAttribute("opacity",1);
-      c.onmousemove=ev=>tp.show(ev,`<b>${b.n} markets priced ${cents(b.lo)} to ${cents(b.hi)}</b>Average price ${cents(b.mean_p)} · Up happened ${pct(b.up_rate)}`);c.onmouseleave=tp.hide})}
-  cps.forEach(cp=>{const b=document.createElement("button");b.type="button";b.dataset.cp=cp;b.textContent=cp+"s before close";b.onclick=()=>show(cp);tabs.appendChild(b)});
-  show(60);
-
-  // H1
-  const h1=D.hypothesis_1,dots=(id,k,n)=>{document.getElementById(id).innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<k?"hit":""}"></i>`).join("")};
-  dots("h1-before",7,7);dots("h1-after",h1.btc_right,h1.n_disagree);
-  document.getElementById("h1-verdict").innerHTML=`<b>Did not hold up.</b> 7 out of 7 became ${h1.btc_right} out of ${h1.n_disagree}. When they disagreed, the market's own price was right ${h1.n_disagree-h1.btc_right} times. Across all ${h1.n_uncertain} unsure markets the market called it ${pct(h1.poly_right_overall)} of the time.`;
-  // H2
-  const h2=D.hypothesis_2;
-  document.getElementById("h2-kv").innerHTML=[[h2.n,"qualifying markets"],[h2.up+" vs "+h2.expected_up.toFixed(1),"Up actual vs priced in"],["p = "+h2.p_value_one_sided.toFixed(3),"one-sided test"]].map(([n,t])=>`<div><div class="n">${n}</div><p>${t}</p></div>`).join("");
-  const ps=document.getElementById("pnl"),pw=520,ph=190,pl=40,pt=10,pb=24;let run=0;const cum=h2.pnl_ask.map(v=>run+=v);const lo=Math.min(0,...cum),hi=Math.max(0,...cum);
-  const PX=i=>pl+i*(pw-pl-8)/(cum.length-1),PY=v=>pt+(hi-v)/(hi-lo)*(ph-pt-pb);
-  [lo,0,hi].filter((v,i,a)=>i!==0||Math.abs(lo)>(hi-lo)*.12).forEach(v=>{el("line",{x1:pl,x2:pw-8,y1:PY(v),y2:PY(v),stroke:v===0?"#3a4682":"#243063"},ps);el("text",{x:pl-6,y:PY(v)+4,"text-anchor":"end"},ps).textContent=(v<0?"−$":"$")+Math.abs(v).toFixed(2)});
-  el("path",{d:cum.map((v,i)=>(i?"L":"M")+PX(i).toFixed(1)+","+PY(v).toFixed(1)).join(""),fill:"none",stroke:"#7ee0c3","stroke-width":2},ps);
-  el("text",{x:pl,y:ph-6},ps).textContent="first market";el("text",{x:pw-8,y:ph-6,"text-anchor":"end"},ps).textContent="last";
-  document.getElementById("h2-verdict").innerHTML=`<b>Weak support, thin edge.</b> Up came in a little more often than the price implied. On paper that is +${(h2.pnl_ask_mean*100).toFixed(1)}¢ per share on average, but the typical market lost ${Math.abs(h2.pnl_ask_median*100).toFixed(0)}¢ and a handful of wins carry the total. The frozen target was 300 markets; only ${h2.n} qualified.`;
-  // momentum
-  const M=D.momentum;document.getElementById("mom").innerHTML=[60,30].map(cp=>{const m=M[cp];return `<tr><td>${cp} seconds before close</td><td class="num">${m.n}</td><td class="num">${m.coef>0?"+":""}${m.coef.toFixed(2)} ± ${(1.96*m.coef_se).toFixed(2)}</td><td class="num">${pct(m.lr_p)}</td><td class="num">${m.aic_change>0?"worse":"better"}</td></tr>`}).join("");
-  document.getElementById("mom-verdict").innerHTML=`<b>No.</b> At both moments the movement's effect is well within noise (likelihood-ratio p = ${M[60].lr_p.toFixed(2)} and ${M[30].lr_p.toFixed(2)}), and adding it makes the model's fit score (AIC) worse. The current price already carries the information.`;
-  // scatter
-  const sc=document.getElementById("sc"),SW=1060,SH=380,sl=52,sr=16,st=12,sb=40,pts=D.scatter,lim=Math.max(...pts.map(p=>Math.abs(p.bps)));const cap=Math.min(lim,25),A=v=>Math.asinh(v/1.5),AC=A(cap);
-  const SX=v=>sl+(A(Math.max(-cap,Math.min(cap,v)))+AC)/(2*AC)*(SW-sl-sr),SY=v=>st+(1-v)*(SH-st-sb);
-  for(let i=0;i<=4;i++){const v=i/4;el("line",{x1:sl,x2:SW-sr,y1:SY(v),y2:SY(v),stroke:"#243063"},sc);el("text",{x:sl-8,y:SY(v)+4,"text-anchor":"end"},sc).textContent=cents(v)}
-  [-20,-10,-5,-2,0,2,5,10,20].filter(b=>Math.abs(b)<=cap).forEach(b=>{el("line",{x1:SX(b),x2:SX(b),y1:st,y2:SH-sb,stroke:"#1c2550"},sc);el("text",{x:SX(b),y:SH-20,"text-anchor":"middle"},sc).textContent=(b>0?"+":"")+b})
-  el("line",{x1:SX(0),x2:SX(0),y1:st,y2:SH-sb,stroke:"#3a4682"},sc);
-  el("text",{x:SX(0),y:SH-2,"text-anchor":"middle"},sc).textContent="Bitcoin versus its opening price, in basis points (1 = 0.01%), stretched near zero";
-  const tp2=tipper(document.getElementById("sc-box"),document.getElementById("tip2"));
-  pts.forEach(p=>{const c=el("circle",{cx:SX(p.bps),cy:SY(p.p),r:5,fill:p.y?"#7ee0c3":"#ff9e7a","fill-opacity":.8,stroke:"#121a3a","stroke-width":1.5},sc);
-    c.onmousemove=ev=>tp2.show(ev,`<b>Up price ${cents(p.p)}</b>Bitcoin ${p.bps>0?"+":""}${p.bps.toFixed(1)} bps · finished ${p.y?"Up":"Down"}`);c.onmouseleave=tp2.hide});
+const $ = (id) => document.getElementById(id), c100 = (v) => Math.round(v * 100), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const tip = $("tip"), hover = (svg) => { svg.addEventListener("pointermove", (e) => { const t = e.target.dataset?.t; tip.style.display = t ? "block" : "none"; if (t) { tip.textContent = t; tip.style.left = Math.min(e.clientX + 16, innerWidth - 270) + "px"; tip.style.top = e.clientY + 16 + "px"; } }); svg.addEventListener("pointerleave", () => (tip.style.display = "none")); };
+const cap = (on) => `<svg class="cap${on ? 1 : 0}" viewBox="0 0 38 29" aria-hidden="true"><path d="M4 20A14 14 0 0 1 32 20Z" fill="${on ? "#e4002b" : "#777"}"/><path d="M18 6A14 14 0 0 1 32 20H18Z" fill="${on ? "#ffd100" : "#999"}"/><path d="M2 20H36V25H22Z" fill="#111"/></svg>`;
+fetch("data/findings.json").then((r) => r.json()).then((D) => {
+  $("mk").textContent = D.cohort.markets;
+  // ---- was the crowd right?
+  const X = (v) => 74 + v * 540, Y = (v) => 486 - v * 460;
+  let g = ""; for (const v of [0, 0.25, 0.5, 0.75, 1]) g += `<path d="M${X(0)} ${Y(v)}H${X(1)}" stroke="#ddd" stroke-width="2"/><text x="62" y="${Y(v) + 6}" text-anchor="end">${c100(v)}%</text><text x="${X(v)}" y="514" text-anchor="middle">${c100(v)}%</text>`;
+  $("cal").innerHTML = g + `<path d="M${X(0)} ${Y(0)}L${X(1)} ${Y(1)}" stroke="#4db848" stroke-width="14" stroke-linecap="round"/><text x="${X(0.5)}" y="546" text-anchor="middle">How likely the crowd thought it was</text><text x="${X(0) + 6}" y="${Y(1) - 8}">How often it happened</text><g id="caps"></g>`;
+  const pool = Array.from({ length: 10 }, () => { const e = document.createElementNS("http://www.w3.org/2000/svg", "g"); e.innerHTML = '<path d="M-14 6A14 14 0 0 1 14 6Z" fill="#e4002b"/><path d="M0 -8A14 14 0 0 1 14 6H0Z" fill="#ffd100"/><path d="M-16 6H18V11H4Z" fill="#111"/><circle r="17" fill="transparent"/>'; if (!calm) e.style.transition = "transform .7s cubic-bezier(.3,1.300,.5,1)"; $("caps").append(e); return e; });
+  const spots = Object.keys(D.calibration).map(Number).sort((a, b) => b - a);
+  $("tabs").innerHTML = spots.map((s) => `<button data-s="${s}">${s === 60 ? "A minute" : `${s} second${s > 1 ? "s" : ""}`} to go</button>`).join("");
+  function show(s) {
+    const C = D.calibration[s]; $("tabs").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.s === s));
+    pool.forEach((e, i) => { const b = C.bins[i]; e.style.display = b ? "" : "none"; if (!b) return; e.style.transform = `translate(${X(b.mean_p)}px,${Y(b.up_rate)}px) scale(${(0.7 + Math.sqrt(b.n) / 9).toFixed(2)})`; e.lastChild.dataset.t = `${b.n} bets at around ${c100(b.mean_p)}%. It happened ${c100(b.up_rate)}% of the time.`; });
+    $("say").textContent = s === 60 ? "Yes. When they say it’s 70% likely, it happens about 70% of the time. The little caps are only a few bets each, so they wander." : s >= 5 ? "Yes, and they’re getting surer." : "By now it’s all over, and they know it.";
+  }
+  $("tabs").onclick = (e) => e.target.dataset.s && show(+e.target.dataset.s); hover($("cal")); show(60);
+  // ---- the hunches
+  const a = D.hypothesis_1, b = D.hypothesis_2;
+  $("h1a").innerHTML = cap(1).repeat(7); $("h1n").textContent = `${a.btc_right} times out of ${a.n_disagree}`; $("h1b").innerHTML = cap(1).repeat(a.btc_right) + cap(0).repeat(a.n_disagree - a.btc_right);
+  $("h1s").textContent = "The crowd was right all the other times. So much for that.";
+  $("h2s").textContent = `This one sort of held. Out of ${b.n} bets it won ${b.up}, and the prices expected ${Math.round(b.expected_up)}. That’s about ${(b.pnl_ask_mean * 100).toFixed(1)} cents on each bet, but most of them lost a little and a few big wins made up the rest. I wouldn’t bet on it.`;
+  $("h2c").textContent = b.n;
+  let sum = 0; const run = [0, ...b.pnl_ask.map((v) => (sum += v))], lo = Math.min(...run), hi = Math.max(...run), PX = (i) => 66 + (i / (run.length - 1)) * 520, PY = (v) => 16 + ((hi - v) / (hi - lo)) * 200;
+  $("pnl").innerHTML = [...new Set([Math.ceil(lo), 0, Math.floor(hi)])].map((v) => `<path d="M66 ${PY(v)}H586" stroke="#111" stroke-width="${v ? 1 : 4}" opacity="${v ? 0.2 : 1}"/><text x="56" y="${PY(v) + 6}" text-anchor="end">${v ? (v < 0 ? "−$" : "$") + Math.abs(v) : "Even"}</text>`).join("") + `<path d="M${run.map((v, i) => `${PX(i).toFixed(1)} ${PY(v).toFixed(1)}`).join("L")}" fill="none" stroke="#1b3fd1" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="66" y="250">First bet</text><text x="586" y="250" text-anchor="end">Last bet</text>`;
+  // ---- what they watch
+  const slim = innerWidth < 760, wide = slim ? 480 : 1140; if (slim) $("sc").setAttribute("viewBox", "0 0 580 430");
+  const A = (v) => Math.asinh(v / 1.5), M = A(25), SX = (v) => 70 + ((A(Math.max(-25, Math.min(25, v))) + M) / (2 * M)) * wide, SY = (v) => 20 + (1 - v) * 340;
+  let s = ""; for (const v of [0, 0.5, 1]) s += `<path d="M70 ${SY(v)}H${70 + wide}" stroke="#fff" stroke-width="2" opacity=".5"/><text x="60" y="${SY(v) + 6}" text-anchor="end">${c100(v)}%</text>`;
+  for (const v of slim ? [-5, 0, 5] : [-20, -5, 0, 5, 20]) s += `<path d="M${SX(v)} 20V360" stroke="#fff" stroke-width="${v ? 2 : 7}" opacity="${v ? 0.35 : 1}"/><text x="${SX(v)}" y="388" text-anchor="middle">${v ? `${Math.abs(v / 100).toFixed(2)}% ${v < 0 ? "down" : "up"}` : slim ? "Start" : "Where it started"}</text>`;
+  $("sc").innerHTML = s + D.scatter.map((p) => `<circle cx="${SX(p.bps).toFixed(1)}" cy="${SY(p.p).toFixed(1)}" r="7.500" fill="${p.y ? "#ffd100" : "#1b3fd1"}" stroke="#fff" stroke-width="2" data-t="The crowd said ${c100(p.p)}% up. It finished ${p.y ? "up" : "down"}."/>`).join("") + `<text x="${70 + wide / 2}" y="420" text-anchor="middle">How far Bitcoin has moved, with the middle stretched out</text>`; hover($("sc"));
+  const m = D.momentum;
+  $("mom").textContent = "No. I looked at whether the price had been climbing or falling over the last half a minute, and once you know what it is now, that tells you nothing new.";
+  $("nerd").textContent = `For anybody who wants the numbers: the Brier score is ${D.calibration[60].brier.toFixed(3)} a minute out, against 0.250 for tossing a coin. The first hunch gives p = ${a.p_value.toFixed(3)} in the wrong direction, the second p = ${b.p_value_one_sided.toFixed(3)} one-sided, and recent movement p = ${m[60].lr_p.toFixed(2)} and ${m[30].lr_p.toFixed(2)}.`;
 });
-</script>
-</body>
-</html>
+</script></body></html>

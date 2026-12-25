@@ -1,0 +1,7 @@
+* text=auto
+*.webp binary
+*.woff2 binary
+*OFL.txt -text -whitespace
+*LICENSE.txt -text -whitespace
+docs/tipster.html linguist-generated
+tipster/markets.json linguist-generated

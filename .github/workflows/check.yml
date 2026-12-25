@@ -1,0 +1,31 @@
+name: check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt -r research/requirements.txt
+      - run: pytest -q
+      - name: The findings still come out of the raw rows
+        run: |
+          python research/build_findings.py
+          python tipster/prepare.py
+          git diff --exit-code -- docs/data tipster/markets.json
+  pages:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: node --test tipster/*.test.mjs
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Use both pages in a real browser
+        run: python scripts/browser_check.py

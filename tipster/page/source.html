@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The luckiest tipster</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Cpath d='M5 18a11 11 0 0 1 22 0z' fill='%23e4002b'/%3E%3Cpath d='M16 7a11 11 0 0 1 11 11H16z' fill='%23ffd100'/%3E%3Cpath d='M3 18h26v4H18z' fill='%23111'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Ultra;src:url(data:font/woff2;base64,@@ULTRA@@) format("woff2")}
+@font-face{font-family:Instrument;font-weight:400;src:url(data:font/woff2;base64,@@TEXT@@) format("woff2")}
+@font-face{font-family:Instrument;font-weight:700;src:url(data:font/woff2;base64,@@BOLD@@) format("woff2")}
+:root{--ink:#111;--red:#e4002b;--grass:#4db848;--grass2:#43a83e}
+*{box-sizing:border-box} body{margin:0;background:#fff;border-top:14px solid #111;color:var(--ink);font:400 19px/1.5 Instrument,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2{font-family:Ultra;font-weight:400;line-height:1.02;margin:0} h1{font-size:clamp(44px,6.8vw,98px)} h2{font-size:clamp(30px,3.6vw,50px)}
+p{margin:14px 0 0;max-width:60ch} b{font-weight:700} a{color:inherit} :focus-visible{outline:4px solid var(--red);outline-offset:3px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 28px} header.wrap{padding-top:34px;padding-bottom:34px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px 54px;align-items:end}
+.course{background:repeating-linear-gradient(90deg,var(--grass) 0 7%,var(--grass2) 7% 14%);padding:20px 0 14px} .course svg{display:block;width:100%;height:auto;overflow:visible} .course text{font-family:Instrument;font-weight:700;fill:#fff}
+.lane .words{font-size:15px;font-weight:400} .lane .m{font-size:19px;paint-order:stroke;stroke:#43a83e;stroke-width:7px;stroke-linejoin:round}
+.bar{display:flex;gap:14px 34px;align-items:center;flex-wrap:wrap;padding:20px 0 0} button{font:400 23px/1 Ultra;border:0;background:var(--red);color:#fff;padding:18px 26px;cursor:pointer} button.plain{background:var(--ink)} button:disabled{background:#c9c9c9;cursor:default}
+label{font-weight:700;display:grid;gap:4px;min-width:300px} input[type=range]{accent-color:var(--red);width:100%;height:28px}
+.said{font:400 30px/1.25 Ultra;margin-top:20px;min-height:82px;max-width:none}
+section{margin-top:84px} .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:26px 58px;align-items:start} .chart{width:100%;height:auto;display:block} .chart text{font:400 17px Instrument} .chart .b{font-weight:700;font-size:19px}
+.black{background:var(--ink);color:#fff;padding:52px 0 56px}
+details{margin-top:22px}summary{font:400 24px Ultra;cursor:pointer}li{margin-top:9px;max-width:74ch}
+@media(max-width:900px){header.wrap,.two{grid-template-columns:minmax(0,1fr)}.wrap{padding:0 14px}.said{font-size:23px;min-height:120px}section{margin-top:60px}label{min-width:0;width:100%}}
+</style></head><body>
+<header class="wrap"><h1>The luckiest tipster</h1><div><p style="margin:0">These tipsters bet on whether Bitcoin will finish up or down in the next minute. Each one has a rule, like “bet on Up when the last one went down and the price is an odd number”.</p><p>They’ve all had a go at the same 233 real bets, and here come the ten who did best. Would you give one of them your money?</p></div></header>
+<div class="course"><div class="wrap scroll"><svg id="track" viewBox="0 0 1260 560" role="img" aria-label="Ten horses racing. How far each one gets is how much its tipster made"></svg></div></div>
+<div class="wrap">
+<div class="bar"><button id="go">Give them your money</button><button class="plain" id="mix">Mix up the bets and start again</button><label for="many"><span id="manysay"></span><input id="many" type="range" min="0" max="6" value="6"></label></div>
+<p class="said" id="said" aria-live="polite"></p>
+<section><div class="two"><div><h2>More tipsters, better winner, same result</h2><p>With ten tipsters the best of them is nothing special. With thousands, somebody’s bound to look like a genius. What happens afterwards doesn’t improve at all.</p><p>I mixed up the bets 200 times to be sure. On average the top ten made $@@FIRST@@ on every $100 the first time, then lost $@@SECOND@@.</p></div><svg class="chart" id="chart" viewBox="0 0 720 420" role="img" aria-label="What the top ten made the first time and the second time, for more and more tipsters"></svg></div></section>
+</div>
+<section class="black"><div class="wrap"><h2>It happened to me</h2><p>Before this I found a rule that had been right 7 times out of 7. I wrote it down, stopped changing it, and waited for new bets. It was right 9 times out of 31. <a href="index.html">That’s the rest of the story</a>.</p></div></section>
+<div class="wrap"><section style="margin-bottom:60px"><h2>Where this gets used</h2><p>Anybody who tries lots of things and keeps the best one has this problem: which advert worked, which medicine helped, which setting made the model better. The fix is boring and it always works. Pick your winner, then test it again on something it hasn’t seen.</p>
+<details><summary>Good to know</summary><ul>
+<li>The bets are 466 real ones from Polymarket on 8 and 9 August 2026. Each tipster buys a minute before the end and pays the asking price, about half a cent over the middle. No fees, so real life would be a bit worse.</li>
+<li>There are @@MANY@@ tipsters: every mix of up to three simple signs, once for Up and once for Down. Any two that would always make the same bets are counted once.</li>
+<li>A tipster needs at least 15 bets both times to be in the running.</li>
+<li>The first race is the first half of the bets in the order they happened. When you mix them up, luck in the first race comes out of what’s left for the second, so the fall looks a bit bigger than it should. In the real order it’s still $@@REALFIRST@@ up, then $@@REALSECOND@@ down.</li>
+<li>Lots of the tipsters are nearly the same as each other, so this is less than @@MANY@@ separate tries.</li>
+<li>If the prices are fair, every tipster should lose about 1% to the asking price in the long run. The rest is luck.</li>
+<li>It isn’t advice about what to bet on. If anything it’s advice about tipsters.</li>
+</ul><p>Lettering: Ultra, Apache License 2.0, and Instrument Sans, SIL Open Font License.</p></details></section></div>
+<script>const ROWS=@@DATA@@;
+@@CODE@@</script></body></html>
